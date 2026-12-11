@@ -21,30 +21,15 @@
   </section>
 
   @for (category of categories; track category) {
-    @if (dishesIn(category).length > 0) {
-      <ion-list>
-        <ion-list-header>
-          <h2>{{ categoryLabels[category] }}</h2>
-        </ion-list-header>
-        @for (dish of dishesIn(category); track dish.id) {
-          <ion-item [button]="dish.isAvailable" [detail]="false" routerLink="/dish" [disabled]="!dish.isAvailable">
-            <ion-label class="ion-text-wrap">
-              <h3>{{ dish.name }}</h3>
-              <p>{{ dish.description }}</p>
-              <p class="tags">
-                <fn-price-tag [amount]="dish.price" />
-                @if (dish.isVegetarian) { <ion-badge color="secondary">Vegetarià</ion-badge> }
-                @if (!dish.isAvailable) { <ion-note>No disponible avui</ion-note> }
-              </p>
-            </ion-label>
-            @if (dish.isAvailable) {
-              <ion-button slot="end" fill="solid" size="default" [attr.aria-label]="'Afegir ' + dish.name">
-                <ion-icon slot="icon-only" name="add-outline" aria-hidden="true" />
-              </ion-button>
-            }
-          </ion-item>
-        }
-      </ion-list>
-    }
+  @if (dishesIn(category).length > 0) {
+  <ion-list>
+    <ion-list-header>
+      <h2>{{ categoryLabels[category] }}</h2>
+    </ion-list-header>
+    @for (dish of dishesIn(category); track dish.id) {
+    <fn-dish-card [dish]="dish" [quantity]="quantities()[dish.id] ?? 0" (quantityChange)="setQuantity(dish.id, $event)"/>
+      }
+  </ion-list>
+  }
   }
 </ion-content>

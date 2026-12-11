@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, signal } from '@angular/core';
 import { DecimalPipe } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
@@ -11,6 +11,8 @@ import { PriceTagComponent } from '../../components/atoms/price-tag/price-tag.co
 import { MenuService } from '../../services/menu.service';
 import { Dish, DishCategory, DISH_CATEGORY_LABELS } from '../../models/dish.model';
 import { RatingBadgeComponent } from '../../components/atoms/rating-badge/rating-badge.component';
+import { DishCardComponent } from '../../components/organisms/dish-card/dish-card.component';
+
 
 // SOLUCIÓ DEL DIA 4 · Carta del restaurant
 // De moment mostra sempre el restaurant 1. A la SA3 l'id arribarà de la ruta (restaurant/:id).
@@ -22,8 +24,9 @@ const RESTAURANT_ID = 1;
     DecimalPipe, RouterLink, PriceTagComponent,
     IonHeader, IonToolbar, IonTitle, IonButtons, IonBackButton, IonContent,
     IonList, IonListHeader, IonItem, IonLabel, IonNote, IonBadge, IonButton, IonIcon,
-    RatingBadgeComponent
-],
+    RatingBadgeComponent,
+    DishCardComponent
+  ],
   templateUrl: './restaurant.page.html',
   styleUrl: './restaurant.page.scss',
 })
@@ -35,11 +38,19 @@ export class RestaurantPage {
   categories: DishCategory[] = ['starters', 'mains', 'desserts', 'drinks'];
   categoryLabels = DISH_CATEGORY_LABELS;
 
+  quantities = signal<Record<number, number>>({});
+
   constructor() {
     addIcons({ addOutline, starOutline, timeOutline });
   }
 
   dishesIn(category: DishCategory): Dish[] {
     return this.dishes.filter((d) => d.category === category);
+  }
+
+  setQuantity(id: number, q: number): void {
+    this.quantities.update(
+      (current) => ({ ...current, [id]: q }),
+    );
   }
 }
